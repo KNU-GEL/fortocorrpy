@@ -20,11 +20,10 @@ Methods and formulas (see DESIGN_SPEC, "Correction methods")
 Two groups by structure:
 
 * Denominator-form (cosine, scs, c, scsc): ``cos i`` is in the denominator, so
-  the correction factor diverges as it approaches zero. These are applied where
-  ``cos i`` exceeds ``cos_i_threshold`` (0 by default); at or below it the
-  result is NaN, self-shadow having no direct-illumination basis.
-* Subtractive-form (se, er): no denominator, so they do not diverge and are
-  applied to every valid pixel.
+  the correction factor diverges as it approaches zero.
+* Subtractive-form (se, er): no denominator, so they do not diverge.
+
+With ``shadow=True``, self-shadow (``cos i <= 0``) is NaN for every method.
 
 Coefficient requirement
 ------------------------
@@ -53,16 +52,6 @@ __all__ = ["correct"]
 _DENOM_FLOOR = 1e-6
 
 
-def _apply_denominator_mask(cos_i, cos_i_threshold):
-    """Return a boolean array, True where denominator-form methods apply.
-
-    Denominator-form methods are valid only in direct light (``cos i`` above
-    the threshold, default 0). Elsewhere the correction has no basis and the
-    output is NaN.
-    """
-    return np.asarray(cos_i) > cos_i_threshold
-
-
 def _safe_divide(numerator, denominator):
     """Divide, returning NaN where the denominator is near zero."""
     denom = np.asarray(denominator, dtype=np.float32)
@@ -73,7 +62,7 @@ def _safe_divide(numerator, denominator):
 
 
 def correct(method, reflectance, cos_i, cos_theta_s, *, cos_alpha=None,
-            coeff=None, cos_i_threshold=0.0):
+            coeff=None, shadow=True):
     r"""Apply one correction method to a single band.
 
     Parameters
@@ -94,9 +83,8 @@ def correct(method, reflectance, cos_i, cos_theta_s, *, cos_alpha=None,
         Regression coefficients for this band. Required for ``c``, ``scsc``
         (uses ``C``) and ``se``, ``er`` (uses slope ``a``). May be ``None`` for
         ``cosine`` and ``scs``.
-    cos_i_threshold : float, default 0.0
-        Lower bound on ``cos i`` for denominator-form methods; pixels at or
-        below it become NaN.
+    shadow : bool, default True
+        If True, self-shadow pixels (``cos i <= 0``) are NaN for every method.
 
     Returns
     -------
@@ -123,7 +111,7 @@ def correct(method, reflectance, cos_i, cos_theta_s, *, cos_alpha=None,
         c = np.float32(coeff.c)
         if not np.isfinite(c):
             # slope a = 0: no illumination trend to correct. Use identity here,
-            # but still let the self-shadow (denominator) mask below apply.
+            # but still let the self-shadow mask below apply.
             rho_h = rho.astype(np.float32).copy()
         else:
             rho_h = rho * _safe_divide(cos_ts + c, ci + c)
@@ -148,24 +136,22 @@ def correct(method, reflectance, cos_i, cos_theta_s, *, cos_alpha=None,
         b = np.float32(coeff.intercept)
         mean_rho = np.float32(coeff.mean_reflectance)
         # Statistical-Empirical: remove the regression trend, re-centre on the
-        # sample-mean reflectance. Subtractive form: no denominator mask.
-        return (rho - (a * ci + b) + mean_rho).astype(np.float32)
+        # sample-mean reflectance.
+        rho_h = rho - (a * ci + b) + mean_rho
 
     elif method == "er":
         if coeff is None:
             raise ValueError("er requires coeff with slope a")
         a = np.float32(coeff.slope)
         # Empirical Rotation: remove the regression trend, re-centre on the
-        # horizontal reference cos(theta_s). The intercept cancels. Subtractive
-        # form: no denominator mask.
-        return (rho - a * (ci - cos_ts)).astype(np.float32)
+        # horizontal reference cos(theta_s). The intercept cancels.
+        rho_h = rho - a * (ci - cos_ts)
 
     else:
         raise ValueError(f"unknown method: {method!r}")
 
-    # Denominator-form: restrict to direct-light pixels; NaN elsewhere.
-    if method in DENOMINATOR_METHODS:
-        apply = _apply_denominator_mask(ci, cos_i_threshold)
-        rho_h = np.where(apply, rho_h, np.nan).astype(np.float32)
+    # Self-shadow: NaN for every method.
+    if shadow:
+        rho_h = np.where(ci > 0.0, rho_h, np.nan)
 
-    return rho_h
+    return rho_h.astype(np.float32, copy=False)

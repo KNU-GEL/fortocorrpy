@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "fortocorrpy"
-version = "0.1.0"
+version = "1.0.0"
 description = "Topographic correction of optical satellite imagery over rugged terrain, with multiple methods and integrated reflectance-level evaluation."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -24,7 +24,7 @@ keywords = [
     "illumination",
 ]
 classifiers = [
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Science/Research",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
@@ -49,9 +49,11 @@ test = ["pytest"]
 example = ["matplotlib"]
 
 [project.urls]
-Homepage = "https://github.com/JaebeomK/fortocorrpy"
-Repository = "https://github.com/JaebeomK/fortocorrpy"
-Issues = "https://github.com/JaebeomK/fortocorrpy/issues"
+Homepage = "https://github.com/KNU-GEL/fortocorrpy"
+Repository = "https://github.com/KNU-GEL/fortocorrpy"
+"Repository (JaebeomK)" = "https://github.com/JaebeomK/fortocorrpy"
+Issues = "https://github.com/KNU-GEL/fortocorrpy/issues"
+Paper = "https://doi.org/10.3390/rs18223922"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/fortocorrpy"]

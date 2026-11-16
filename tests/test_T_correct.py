@@ -134,8 +134,8 @@ def test_er_requires_coeff():
 
 # --- self-shadow / denominator behaviour --------------------------------
 
-@pytest.mark.parametrize("method", ["cosine", "scs", "c", "scsc"])
-def test_denominator_methods_return_nan_in_self_shadow(method):
+@pytest.mark.parametrize("method", ["cosine", "scs", "c", "scsc", "se", "er"])
+def test_self_shadow_is_nan_by_default(method):
     rho = np.array([0.3, 0.3], np.float32)
     ci = np.array([0.5, -0.2], np.float32)
     out = T_correct.correct(
@@ -150,16 +150,19 @@ def test_denominator_methods_return_nan_in_self_shadow(method):
 def test_subtractive_methods_stay_finite_in_self_shadow(method):
     rho = np.array([0.3, 0.3], np.float32)
     ci = np.array([0.5, -0.2], np.float32)
-    out = T_correct.correct(method, rho, ci, 0.5, coeff=coeff(slope=0.2))
+    out = T_correct.correct(method, rho, ci, 0.5, coeff=coeff(slope=0.2),
+                            shadow=False)
     assert np.all(np.isfinite(out))
 
 
-def test_cos_i_threshold_is_applied_to_denominator_methods():
+def test_shadow_false_leaves_only_a_zero_denominator_nan():
     rho = np.array([0.3, 0.3], np.float32)
-    ci = np.array([0.05, 0.5], np.float32)
-    out = T_correct.correct("cosine", rho, ci, 0.5, cos_i_threshold=0.1)
-    assert np.isnan(out[0])
-    assert np.isfinite(out[1])
+    cosine = T_correct.correct("cosine", rho, np.array([0.0, -0.2], np.float32),
+                               0.5, shadow=False)
+    c_corr = T_correct.correct("c", rho, np.array([-0.2, -0.1], np.float32),
+                               0.5, coeff=coeff(c=0.2), shadow=False)
+    assert np.isnan(cosine[0]) and np.isfinite(cosine[1])
+    assert np.isnan(c_corr[0]) and np.isfinite(c_corr[1])
 
 
 def test_near_singular_denominator_becomes_nan():

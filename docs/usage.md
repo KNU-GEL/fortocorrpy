@@ -29,7 +29,8 @@ Common:
 | `ndvi_threshold`           | `0.5`                 | NDVI at or above which a pixel counts as forest                             |
 | `forest_class`             | `None`                | forest class value in the land-cover raster                                 |
 | `slope_min_deg`            | `5.0`                 | minimum slope for the sample, in degrees                                    |
-| `cos_i_threshold`          | `0.0`                 | minimum illumination: bounds the sample and where denominator methods apply |
+| `cos_i_threshold`          | `0.0`                 | minimum illumination for the sample                                         |
+| `shadow`                   | `True`                | self-shadow (`cos i ≤ 0`) is NaN for every method                           |
 | `aspect_quadrant_edges`    | `(45, 135, 225, 315)` | aspect quadrant edges, in degrees                                           |
 | `min_samples_per_quadrant` | `200`                 | samples required in each quadrant                                           |
 | `sample_seed`              | `42`                  | seed for the per-quadrant draw                                              |

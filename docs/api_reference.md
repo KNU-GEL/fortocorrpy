@@ -66,11 +66,12 @@ A dataclass centralizing thresholds and branching. Validated on construction.
 - `ndvi_threshold` (default `0.5`) — forest if NDVI ≥ this (NDVI source).
 - `forest_class` — land-cover class treated as forest (land-cover source).
 - `slope_min_deg` (default `5.0`) — minimum slope for the regression sample.
-- `cos_i_threshold` (default `0.0`) — `cos i` above this is illuminated; denominator forms apply only here.
+- `cos_i_threshold` (default `0.0`) — minimum `cos i` for the regression sample.
 - `aspect_quadrant_edges` (default `(45, 135, 225, 315)`) — quadrant boundaries for aspect balancing.
 - `min_samples_per_quadrant` (default `200`) — minimum samples per quadrant, else the scene is skipped.
 - `sample_seed` (default `42`) — random seed for balanced subsampling.
 - `methods` (default `('scsc',)`) — methods to apply.
+- `shadow` (default `True`) — if `True`, self-shadow pixels (`cos i ≤ 0`) are NaN for every method.
 - `band_indices` (default `None` = all bands) — 0-based band indices to correct.
 - `n_workers` (default `1`) — images processed at once in a bulk call.
 - `stream` (default `False`) — if `True`, a bulk call returns a generator yielding one result at a time, in input order, so each can be used and released.
@@ -123,10 +124,10 @@ Properties: `needs_regression`, `needs_slope_at_correction`.
 
 ## Correction (`T_correct`)
 
-- `correct(method, reflectance, cos_i, cos_theta_s, *, cos_alpha=None, coeff=None, cos_i_threshold=0.0)` — apply one method to a single band.
+- `correct(method, reflectance, cos_i, cos_theta_s, *, cos_alpha=None, coeff=None, shadow=True)` — apply one method to a single band.
   - `cosine`, `scs` allow `coeff=None`; `c`, `scsc`, `se`, `er` require `coeff` (a `BandCoefficients`).
   - `scs`, `scsc` require `cos_alpha`, the cosine of the slope angle, computed once from the slope raster.
-  - Denominator forms apply where `cos i > cos_i_threshold` (NaN elsewhere); subtractive forms apply to all valid pixels regardless of the illumination threshold.
+  - With `shadow=True`, self-shadow pixels (`cos i ≤ 0`) are NaN for every method.
 
 ## Evaluation (`evaluation`)
 

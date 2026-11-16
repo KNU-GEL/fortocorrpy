@@ -168,7 +168,7 @@ def _correct_single(image_path, datetime_utc, grid, alpha, beta,
                 m, refl_b, cos_i, cos_theta_s,
                 cos_alpha=cos_alpha,
                 coeff=coeff_b,
-                cos_i_threshold=config.cos_i_threshold,
+                shadow=config.shadow,
             )
 
     # Evaluation over the SAME regression-sample mask.

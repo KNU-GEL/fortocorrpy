@@ -1,6 +1,6 @@
 # fortocorrpy Design Specification
 
-Version 0.1.0. Requires Python 3.9 or later, with numpy, rasterio and pyproj.
+Version 1.0.0. Requires Python 3.9 or later, with numpy, rasterio and pyproj.
 
 The as-built design. Usage is in `docs/usage.md`, the background to the formulas
 in `docs/methods.md`.
@@ -78,15 +78,12 @@ is fitted per band.
 `SLOPE_TC_METHODS` (`scs`, `scsc`) use cos α, so α is kept until the correction
 step.
 
-`DENOMINATOR_METHODS` (`cosine`, `scs`, `c`, `scsc`) put cos i in a denominator,
-so they are applied only above the illumination threshold and are missing below
-it.
+`DENOMINATOR_METHODS` (`cosine`, `scs`, `c`, `scsc`) put cos i in a denominator.
 
 All four guard the denominator itself: below 1e-6 in magnitude it yields a
 missing value rather than an extreme one. For `cosine` and `scs` the denominator
 is cos i, for `c` and `scsc` it is cos i + C, which is why they also have to
-guard `cos i = −C`. `se` and `er` have no denominator and so are applied to
-every valid pixel, independently of the illumination threshold.
+guard `cos i = −C`. With `shadow` set, every method is missing where cos i ≤ 0.
 
 A regression can fail to be defined even when the sample is large enough. Where
 `cos i` has no variance over the sample the slope `a` is undefined, and the fit
@@ -174,15 +171,14 @@ paths. Every field has a default, so only what a purpose requires is changed.
 | `forest_class`             | `None`                | `masking`               | set when `mask_source="landcover"` |
 | `band_indices`             | `None`                | `io`, `pipeline`        | set per dataset                    |
 | `slope_min_deg`            | `5.0`                 | `masking`               | left at the default                |
-| `cos_i_threshold`          | `0.0`                 | `masking`, `T_correct`  | left at the default                |
+| `cos_i_threshold`          | `0.0`                 | `masking`               | left at the default                |
+| `shadow`                   | `True`                | `T_correct`             | left at the default                |
 | `aspect_quadrant_edges`    | `(45, 135, 225, 315)` | `masking`               | left at the default                |
 | `min_samples_per_quadrant` | `200`                 | `masking`               | left at the default                |
 | `sample_seed`              | `42`                  | `masking`               | left at the default                |
 | `n_workers`                | `1`                   | `pipeline`              | set per machine                    |
 | `stream`                   | `False`               | `pipeline`              | set per memory budget              |
 
-`cos_i_threshold` serves twice: it bounds the regression sample, and it bounds
-where the methods with cos i in a denominator apply.
 
 The properties `needs_regression` and `needs_slope_at_correction` derive the
 branching of Section 2.3 from `methods`.

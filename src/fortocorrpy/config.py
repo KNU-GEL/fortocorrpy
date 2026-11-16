@@ -30,7 +30,6 @@ REGRESSION_METHODS = ("c", "scsc", "se", "er")
 SLOPE_TC_METHODS = ("scs", "scsc")
 
 # Methods whose formula has cos i in the denominator.
-# Applied only above Config.cos_i_threshold.
 DENOMINATOR_METHODS = ("cosine", "scs", "c", "scsc")
 
 
@@ -52,8 +51,8 @@ class Config:
     slope_min_deg : float
         Minimum slope (degrees) for a pixel to enter the regression sample.
     cos_i_threshold : float
-        Lower bound on cos i for the regression sample and for applying the
-        denominator-form methods. ``0.0`` excludes self-shadow (cos i <= 0).
+        Lower bound on cos i for the regression sample. ``0.0`` excludes
+        self-shadow (cos i <= 0).
     aspect_quadrant_edges : sequence of float
         Aspect bin edges (degrees, clockwise from North) used to label
         quadrants for the four-direction sample check. The default splits
@@ -68,6 +67,9 @@ class Config:
         the same sample. ``None`` draws a different sample each run.
     methods : sequence of str
         Correction methods to apply. Must be a subset of :data:`METHODS`.
+    shadow : bool
+        If True (default), self-shadow pixels (cos i <= 0) are NaN for every
+        method.
     band_indices : sequence of int or None
         Zero-based indices of the reflectance bands to correct. ``None`` means
         all bands in the image.
@@ -110,6 +112,7 @@ class Config:
 
     # --- correction methods ---
     methods: Sequence[str] = field(default_factory=lambda: ("scsc",))
+    shadow: bool = True
 
     # --- band selection ---
     band_indices: Sequence[int] | None = None

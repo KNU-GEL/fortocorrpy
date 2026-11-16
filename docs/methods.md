@@ -96,22 +96,18 @@ horizontal illumination geometry.
 - The regression uses only pixels with `cos i > Config.cos_i_threshold`; with
   the default threshold of 0 this excludes self-shadow and keeps the fit to
   illuminated pixels.
-- Denominator forms (`cosine`, `scs`, `c`, `scsc`) are applied where
-  `cos i > cos_i_threshold` (default 0); at or below it the output is NaN.
-  There is no option to correct back into self-shadow: `cosine` and `scs`
-  divide by `cos i`, which approaches zero at the self-shadow boundary, while
-  in `c` and `scsc` the denominator `cos i + C` can approach zero. In both
-  cases the correction factor diverges. A separate numerical floor rejects
-  near-zero denominators, which return NaN rather than an extreme value.
+- With `Config.shadow=True` (default), every method returns NaN where
+  `cos i ≤ 0`. With `False`, every method is applied there. `cosine` and `scs`
+  divide by `cos i`, and `c` and `scsc` by `cos i + C`; a numerical floor
+  rejects near-zero denominators, which return NaN rather than an extreme value.
 - If the regression slope `a` is zero there is no illumination trend to remove.
   `C` is undefined, and the four regression methods return the input unchanged,
-  with the denominator mask still applied where it belongs. `cosine` and `scs`
-  do not use the coefficients and are unaffected.
+  with the self-shadow mask still applied when `shadow` is set. `cosine` and
+  `scs` do not use the coefficients and are unaffected.
 - SE is the only method whose centring reference depends directly on the regression
   sample: its output is centred on the sample-mean reflectance, so changes in
   sample composition can shift that reference.
-- Subtractive forms (`se`, `er`) have no denominator and are applied to all
-  valid pixels regardless of the illumination threshold; results on shaded
+- With `shadow=False`, results of the subtractive forms (`se`, `er`) on shaded
   slopes are extrapolations of the sunlit regression and should be interpreted
   with care.
 
