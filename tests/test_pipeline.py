@@ -528,3 +528,29 @@ def test_a_different_lattice_is_an_error_not_a_product(scene, write_raster):
     assert ok.error is None and ok.corrected is not None
     assert bad.error is not None and "pixel lattice" in bad.error
     assert bad.corrected is None            # nothing to write out
+
+
+@pytest.mark.parametrize(
+    ("gap", "nodata"), [(-9999.0, -9999.0), (np.nan, None), (np.inf, None)]
+)
+def test_missing_dem_elevation_is_rejected(scene, cone_dem, write_raster, gap, nodata):
+    """A DEM must cover every reference pixel with a finite elevation."""
+    dem = cone_dem(scene["n"])
+    # An isolated interior hole: Horn's gradients do not read this center.
+    dem[40, 40] = gap
+    dem_path = write_raster("dem_with_hole.tif", dem, nodata=nodata)
+
+    with pytest.raises(ValueError, match="DEM.*finite.*reference"):
+        correct_image(
+            scene["image"], WHEN, dem_path, scene["ndvi"], cfg(methods=("cosine",))
+        )
+
+
+def test_dem_not_covering_reference_is_rejected(scene, cone_dem, write_raster):
+    """Coverage must still be complete after aligning the DEM."""
+    dem = cone_dem(scene["n"])[:-1, :]
+    dem_path = write_raster("dem_one_row_short.tif", dem)
+    with pytest.raises(ValueError, match="DEM.*finite.*reference"):
+        correct_image(
+            scene["image"], WHEN, dem_path, scene["ndvi"], cfg(methods=("cosine",))
+        )

@@ -336,6 +336,8 @@ def correct_image(image_path, datetime_utc, dem_path, forest_path,
     grid = io.read_grid(reference_path if reference_path else image_path[0])
     _validate_grid(grid)
     dem = io.align_to_grid(dem_path, grid, resampling="bilinear")
+    if not np.isfinite(dem).all():
+        raise ValueError("DEM must have finite elevations across the entire reference grid")
     alpha, beta = terrain.slope_aspect(dem, *grid.pixel_size)
     del dem
 

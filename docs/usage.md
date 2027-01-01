@@ -10,7 +10,8 @@ metres: slope and aspect are derived from the pixel size.
 Acquisition time. A `datetime` in UTC. A value carrying `tzinfo` is
 converted to UTC; a naive value is taken to be UTC already.
 
-DEM. The source of slope and aspect.
+DEM. The source of slope and aspect. After alignment, the DEM must
+contain a finite elevation at every pixel of the reference grid.
 
 Forest source. Decides which pixels may enter the regression sample. An
 NDVI raster (the default) or a land-cover raster.
